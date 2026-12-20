@@ -33,17 +33,18 @@ internal static class Program
     {
         long speedCount = 0;
         double averageSpeed = 0;
-        double speed;
         do
         {
-            speed = GetSpeed();
-            if (speed >= 0)
+            double speed = GetSpeed();
+            if (speed < 0)
             {
-                speedCount++;
-                // Обновляем среднее без накопления потенциально большой суммы.
-                averageSpeed += (speed - averageSpeed) / speedCount;
+                break;
             }
-        } while (speed >= 0);
+
+            speedCount++;
+            // Обновляем среднее без накопления потенциально большой суммы.
+            averageSpeed += (speed - averageSpeed) / speedCount;
+        } while (true);
 
         return speedCount == 0 ? null : averageSpeed;
     }
