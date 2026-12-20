@@ -10,14 +10,15 @@ internal static class Program
     {
         try
         {
+            const double denominatorTolerance = 1e-12;
             double argument = GetDouble("Введите аргумент x: ");
             if (argument < 1)
             {
                 Console.WriteLine("Ошибка: при x < 1 подкоренное выражение отрицательно.");
             }
-            else if (argument == 3)
+            else if (Math.Abs(argument - 3) < denominatorTolerance)
             {
-                Console.WriteLine("Ошибка: при x = 3 происходит деление на ноль.");
+                Console.WriteLine("Ошибка: деление на ноль или слишком малый знаменатель.");
             }
             else
             {
@@ -36,12 +37,9 @@ internal static class Program
     /// <returns>Частное от деления квадратного корня на разность аргумента и трёх.</returns>
     static double GetFunctionValue(double argument)
     {
-        if (argument == 1)
-        {
-            return 0;
-        }
-
-        return Math.Sqrt(argument - 1) / (argument - 3);
+        double numerator = Math.Sqrt(argument - 1);
+        // Положительный ноль при нижней границе области определения.
+        return numerator > 0 ? numerator / (argument - 3) : 0;
     }
 
     /// <summary>Считывает конечное вещественное число с точкой или запятой.</summary>
