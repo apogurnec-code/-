@@ -30,7 +30,7 @@ internal static class Program
     /// <summary>Считывает концы отрезка и упорядочивает их слева направо.</summary>
     /// <param name="ordinal">Номер отрезка словами в родительном падеже.</param>
     /// <returns>Левая и правая границы отрезка.</returns>
-    static (double Left, double Right) GetSegment(string ordinal)
+    static (double left, double right) GetSegment(string ordinal)
     {
         double firstEndpoint = GetDouble($"Введите начало {ordinal} отрезка: ");
         double secondEndpoint = GetDouble($"Введите конец {ordinal} отрезка: ");
@@ -41,10 +41,10 @@ internal static class Program
     /// <param name="firstSegment">Границы первого отрезка.</param>
     /// <param name="secondSegment">Границы второго отрезка.</param>
     /// <returns>Истина, если у отрезков есть хотя бы одна общая точка.</returns>
-    static bool Intersect((double Left, double Right) firstSegment,
-                          (double Left, double Right) secondSegment)
+    static bool Intersect((double left, double right) firstSegment,
+                          (double left, double right) secondSegment)
     {
-        return firstSegment.Left <= secondSegment.Right && secondSegment.Left <= firstSegment.Right;
+        return firstSegment.left <= secondSegment.right && secondSegment.left <= firstSegment.right;
     }
 
     /// <summary>Считывает конечное вещественное число с точкой или запятой.</summary>
