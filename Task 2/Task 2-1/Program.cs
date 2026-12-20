@@ -8,7 +8,13 @@ internal static class Program
     /// <summary>Виды расчётов для окружности.</summary>
     enum CalculationType
     {
+        /// <summary>Операция не выбрана.</summary>
+        None = 0,
+
+        /// <summary>Вычисление длины дуги.</summary>
         ArcLength = 1,
+
+        /// <summary>Вычисление площади сектора.</summary>
         SectorArea = 2
     }
 
@@ -18,21 +24,10 @@ internal static class Program
         try
         {
             CalculationType calculation = GetCalculationType();
-            double radius = GetDouble("Введите радиус окружности: ");
-            if (radius <= 0)
-            {
-                Console.WriteLine("Ошибка: радиус должен быть положительным.");
-                return;
-            }
+            double radius = GetRadius();
+            double angleDegrees = GetAngleDegrees();
+            double angleRadians = ConvertToRadians(angleDegrees);
 
-            double angleDegrees = GetDouble("Введите центральный угол в градусах: ");
-            if (angleDegrees < 0 || angleDegrees > 360)
-            {
-                Console.WriteLine("Ошибка: допустим угол от 0 до 360 градусов.");
-                return;
-            }
-
-            double angleRadians = angleDegrees * Math.PI / 180;
             switch (calculation)
             {
                 case CalculationType.ArcLength:
@@ -40,6 +35,9 @@ internal static class Program
                     break;
                 case CalculationType.SectorArea:
                     PrintResult("Площадь сектора", GetSectorArea(radius, angleRadians));
+                    break;
+                default:
+                    Console.WriteLine("Ошибка: операция не выбрана.");
                     break;
             }
         }
@@ -54,13 +52,54 @@ internal static class Program
     /// <exception cref="FormatException">Нет операции с таким номером.</exception>
     static CalculationType GetCalculationType()
     {
-        Console.Write("1 — длина дуги, 2 — площадь сектора. Введите номер: ");
-        if (!int.TryParse(Console.ReadLine(), out int choice) || !Enum.IsDefined(typeof(CalculationType), choice))
+        const int arcChoice = (int)CalculationType.ArcLength;
+        const int sectorChoice = (int)CalculationType.SectorArea;
+        Console.Write($"{arcChoice} — длина дуги, {sectorChoice} — площадь сектора. Введите номер: ");
+        if (!int.TryParse(Console.ReadLine(), out int choice)
+            || choice is not (arcChoice or sectorChoice))
         {
-            throw new FormatException("Выберите 1 или 2.");
+            throw new FormatException($"Выберите {arcChoice} или {sectorChoice}.");
         }
 
         return (CalculationType)choice;
+    }
+
+    /// <summary>Вводит и проверяет радиус окружности.</summary>
+    /// <returns>Положительный радиус.</returns>
+    /// <exception cref="FormatException">Радиус некорректен.</exception>
+    static double GetRadius()
+    {
+        double radius = GetDouble("Введите радиус окружности: ");
+        if (radius <= 0)
+        {
+            throw new FormatException("радиус должен быть положительным.");
+        }
+
+        return radius;
+    }
+
+    /// <summary>Вводит центральный угол в пределах одного оборота.</summary>
+    /// <returns>Угол в градусах.</returns>
+    /// <exception cref="FormatException">Угол некорректен.</exception>
+    static double GetAngleDegrees()
+    {
+        const double fullTurnDegrees = 360;
+        double angleDegrees = GetDouble("Введите центральный угол в градусах: ");
+        if (angleDegrees < 0 || angleDegrees > fullTurnDegrees)
+        {
+            throw new FormatException($"допустим угол от 0 до {fullTurnDegrees} градусов.");
+        }
+
+        return angleDegrees;
+    }
+
+    /// <summary>Переводит градусную меру угла в радианную.</summary>
+    /// <param name="angleDegrees">Угол в градусах.</param>
+    /// <returns>Угол в радианах.</returns>
+    static double ConvertToRadians(double angleDegrees)
+    {
+        const double halfTurnDegrees = 180;
+        return angleDegrees * Math.PI / halfTurnDegrees;
     }
 
     /// <summary>Вычисляет длину дуги окружности.</summary>
