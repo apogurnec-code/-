@@ -6,42 +6,43 @@ internal static class Program
     /// <summary>Получает верхнюю границу и выводит количество кратных трём.</summary>
     static void Main()
     {
-        try
+        int? upperBound = GetUpperBound();
+        if (upperBound.HasValue)
         {
-            int upperBound = GetUpperBound();
-            int multipleCount = CountMultiplesOfThree(upperBound);
+            int multipleCount = CountMultiplesOfThree(upperBound.Value);
             Console.WriteLine($"Количество чисел от 1 до {upperBound}, кратных 3: {multipleCount}");
         }
-        catch (FormatException error)
-        {
-            Console.WriteLine($"Ошибка: {error.Message}");
-        }
     }
 
-    /// <summary>Проверяет, что введена натуральная верхняя граница.</summary>
-    /// <returns>Положительное целое число.</returns>
-    static int GetUpperBound()
+    /// <summary>Повторяет запрос, пока не введена натуральная граница или не завершён ввод.</summary>
+    /// <returns>Положительное число либо null при завершении ввода.</returns>
+    static int? GetUpperBound()
     {
-        Console.Write("Введите натуральное число n: ");
-        if (!int.TryParse(Console.ReadLine(), out int upperBound) || upperBound < 1)
+        for (int attempt = 1; ; attempt++)
         {
-            throw new FormatException("Введите целое число от 1 до 2147483647.");
-        }
+            Console.Write($"Попытка {attempt}. Введите натуральное число n: ");
+            string? input = Console.ReadLine();
+            if (input is null)
+            {
+                return null;
+            }
 
-        return upperBound;
+            if (int.TryParse(input, out int upperBound) && upperBound > 0)
+            {
+                return upperBound;
+            }
+
+            Console.WriteLine($"Ошибка: введите целое число от 1 до {int.MaxValue}.");
+        }
     }
 
-    /// <summary>Перебирает положительные кратные трём с шагом три.</summary>
+    /// <summary>В каждом полном блоке из трёх последовательных чисел есть одно кратное трём.</summary>
     /// <param name="upperBound">Верхняя граница включительно.</param>
-    /// <returns>Количество кратных трём на заданном отрезке.</returns>
+    /// <returns>Количество кратных трём от единицы до верхней границы.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Граница меньше единицы.</exception>
     static int CountMultiplesOfThree(int upperBound)
     {
-        int multipleCount = 0;
-        for (long multiple = 3; multiple <= upperBound; multiple += 3)
-        {
-            multipleCount++;
-        }
-
-        return multipleCount;
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(upperBound);
+        return upperBound / 3;
     }
 }
