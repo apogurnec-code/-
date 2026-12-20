@@ -10,6 +10,8 @@ internal static class Program
     {
         try
         {
+            // Для сетки используем decimal: при шаге 0,1 точно попадаем в точки
+            // −1 и 1, где знаменатель равен нулю. Math.Sin и Math.Cbrt принимают double.
             decimal left = GetNumber("Левая граница: ");
             decimal right = GetNumber("Правая граница: ");
             CheckRange(left, right);
@@ -111,7 +113,7 @@ internal static class Program
         double denominator = Math.Abs(value) < 2
             ? (double)(argument - 1) * (double)(argument + 1)
             : value * value - rootCoefficient;
-        return 1.5 * rootCoefficient * Math.Cbrt(Math.Abs(value * value * value))
+        return 3.0 / 2.0 * rootCoefficient * Math.Cbrt(Math.Abs(value * value * value))
             + sineCoefficient * Math.Pow(Math.Sin(value), 2)
             + fractionCoefficient * Math.Abs(value * value - 3) / denominator;
     }
