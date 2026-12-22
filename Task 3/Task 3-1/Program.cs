@@ -26,11 +26,12 @@ internal static class Program
     /// <param name="args">Аргументы командной строки.</param>
     static void Main(string[] args)
     {
+        const double tolerance = 1e-15;
         double left = GetDouble("Введите левую границу: ");
         double right = GetDouble("Введите правую границу: ");
         CheckRange(left, right);
         double step = GetPositiveNumber("Введите шаг: ");
-        Iterate(left, right, step);
+        Iterate(left, right, step, tolerance);
     }
 
     /// <summary>Читает вещественное число и проверяет результат преобразования.</summary>
@@ -79,16 +80,17 @@ internal static class Program
     /// <param name="left">Левая граница.</param>
     /// <param name="right">Правая граница.</param>
     /// <param name="step">Положительный шаг аргумента.</param>
-    static void Iterate(double left, double right, double step)
+    /// <param name="tolerance">Допуск при проверке границы и знаменателя.</param>
+    static void Iterate(double left, double right, double step, double tolerance)
     {
         Console.WriteLine("Таблица значений функции");
         Console.WriteLine($"{"x",24} {"y",24}");
-        const double tolerance = 1e-15;
+        double boundaryTolerance = Math.Min(tolerance * Math.Abs(right), step / 2);
         int index = 0;
         double x = left;
         while (x <= right)
         {
-            if (IsExist(x))
+            if (IsExist(x, tolerance))
             {
                 double y = GetResult(x);
                 Console.WriteLine($"{x,24} {y,24}");
@@ -98,7 +100,7 @@ internal static class Program
                 Console.WriteLine($"{x,24} {"Нет значения",24}");
             }
 
-            if (x == right)
+            if (Math.Abs(x - right) <= boundaryTolerance)
             {
                 return;
             }
@@ -113,7 +115,7 @@ internal static class Program
             }
 
             // При шаге 0,1 третья точка может оказаться чуть выше 0,3.
-            if (Math.Abs(next - right) <= tolerance * Math.Abs(right))
+            if (Math.Abs(next - right) <= boundaryTolerance)
             {
                 next = right;
             }
@@ -124,10 +126,10 @@ internal static class Program
 
     /// <summary>Проверяет, определена ли функция в точке.</summary>
     /// <param name="x">Аргумент функции.</param>
+    /// <param name="tolerance">Допуск при сравнении знаменателя с нулём.</param>
     /// <returns>Истина, если знаменатель отличен от нуля с заданной точностью.</returns>
-    static bool IsExist(double x)
+    static bool IsExist(double x, double tolerance)
     {
-        const double tolerance = 1e-15;
         return Math.Abs(x * x - a) > tolerance;
     }
 
@@ -138,6 +140,7 @@ internal static class Program
     {
         const double b = 2;
         const double c = 3;
+        // Для квадрата синуса достаточно одного вызова Math.Sin и умножения результата на себя.
         double sine = Math.Sin(x);
         return 3.0 / 2.0 * a * Math.Cbrt(Math.Abs(x * x * x))
             + b * sine * sine
