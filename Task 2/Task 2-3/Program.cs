@@ -1,61 +1,74 @@
-using System.Globalization;
-
 namespace Task_2_3;
 
 /// <summary>Вычисление функции с проверкой области определения. Вариант 22.</summary>
 internal static class Program
 {
-    /// <summary>Проверяет область определения и выводит значение функции.</summary>
-    static void Main()
+    /// <summary>Коды завершения программы.</summary>
+    enum ErrorCode
     {
-        try
-        {
-            const double denominatorTolerance = 1e-12;
-            double argument = GetDouble("Введите аргумент x: ");
-            if (argument < 1)
-            {
-                Console.WriteLine("Ошибка: при x < 1 подкоренное выражение отрицательно.");
-            }
-            else if (Math.Abs(argument - 3) < denominatorTolerance)
-            {
-                Console.WriteLine("Ошибка: деление на ноль или слишком малый знаменатель.");
-            }
-            else
-            {
-                double functionValue = GetFunctionValue(argument);
-                Console.WriteLine($"Значение функции y = {functionValue:G15}");
-            }
-        }
-        catch (FormatException error)
-        {
-            Console.WriteLine($"Ошибка: {error.Message}");
-        }
+        /// <summary>Успешное завершение.</summary>
+        None = 0,
+
+        /// <summary>Не удалось получить конечное вещественное число.</summary>
+        ConvertToDouble = 1,
+
+        /// <summary>Отрицательное подкоренное выражение.</summary>
+        NegativeRadicand = 2,
+
+        /// <summary>Нулевой знаменатель.</summary>
+        ZeroDenominator = 3
     }
 
-    /// <summary>Вычисляет функцию для допустимого аргумента.</summary>
-    /// <param name="argument">Число не меньше единицы, отличное от трёх.</param>
-    /// <returns>Частное от деления квадратного корня на разность аргумента и трёх.</returns>
-    static double GetFunctionValue(double argument)
+    /// <summary>Точка входа в программу.</summary>
+    /// <param name="args">Аргументы командной строки.</param>
+    static void Main(string[] args)
     {
-        double numerator = Math.Sqrt(argument - 1);
-        // Положительный ноль при нижней границе области определения.
-        return numerator > 0 ? numerator / (argument - 3) : 0;
+        double x = GetArgument();
+        double y = GetFunctionValue(x);
+        Console.WriteLine($"x = {x}; y = {y}");
     }
 
-    /// <summary>Считывает конечное вещественное число с точкой или запятой.</summary>
-    /// <param name="prompt">Подсказка для пользователя.</param>
+    /// <summary>Читает вещественное число и проверяет результат преобразования.</summary>
+    /// <param name="message">Приглашение к вводу.</param>
     /// <returns>Введённое число.</returns>
-    /// <exception cref="FormatException">Строка не задаёт конечное число.</exception>
-    static double GetDouble(string prompt)
+    static double GetDouble(string message)
     {
-        Console.Write(prompt);
-        string? input = Console.ReadLine()?.Replace(',', '.');
-        if (!double.TryParse(input, NumberStyles.Float, CultureInfo.InvariantCulture, out double number)
-            || !double.IsFinite(number))
+        Console.Write(message);
+        if (!double.TryParse(Console.ReadLine(), out double number) || !double.IsFinite(number))
         {
-            throw new FormatException("Введите конечное вещественное число.");
+            Console.WriteLine("Ошибка: требуется конечное вещественное число.");
+            Environment.Exit((int)ErrorCode.ConvertToDouble);
         }
 
         return number;
+    }
+
+    /// <summary>Проверяет принадлежность аргумента области определения.</summary>
+    /// <returns>Допустимый аргумент.</returns>
+    static double GetArgument()
+    {
+        const double denominatorTolerance = 1e-15;
+        double x = GetDouble("Введите x = ");
+        if (x < 1)
+        {
+            Console.WriteLine("Ошибка: подкоренное выражение отрицательно.");
+            Environment.Exit((int)ErrorCode.NegativeRadicand);
+        }
+
+        if (Math.Abs(x - 3) < denominatorTolerance)
+        {
+            Console.WriteLine("Ошибка: знаменатель равен нулю с заданной точностью.");
+            Environment.Exit((int)ErrorCode.ZeroDenominator);
+        }
+
+        return x;
+    }
+
+    /// <summary>Вычисляет значение функции.</summary>
+    /// <param name="x">Аргумент из области определения.</param>
+    /// <returns>Значение функции.</returns>
+    static double GetFunctionValue(double x)
+    {
+        return Math.Sqrt(x - 1) / (x - 3);
     }
 }
