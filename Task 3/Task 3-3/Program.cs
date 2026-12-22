@@ -9,11 +9,8 @@ internal static class Program
         /// <summary>Успешное завершение.</summary>
         None = 0,
 
-        /// <summary>Не удалось получить целое число.</summary>
-        ConvertToInt = 1,
-
-        /// <summary>Введено неположительное число.</summary>
-        NonPositiveNumber = 2
+        /// <summary>Поток ввода закрыт до получения числа.</summary>
+        EndOfInput = 1
     }
 
     /// <summary>Точка входа в программу.</summary>
@@ -30,14 +27,23 @@ internal static class Program
     /// <returns>Введённое целое число.</returns>
     static int GetInt(string message)
     {
-        Console.Write(message);
-        if (!int.TryParse(Console.ReadLine(), out int number))
+        while (true)
         {
-            Console.WriteLine("Ошибка: требуется целое число типа int.");
-            Environment.Exit((int)ErrorCode.ConvertToInt);
-        }
+            Console.Write(message);
+            string? input = Console.ReadLine();
+            if (input == null)
+            {
+                Console.WriteLine("Ввод завершён.");
+                Environment.Exit((int)ErrorCode.EndOfInput);
+            }
 
-        return number;
+            if (int.TryParse(input, out int number))
+            {
+                return number;
+            }
+
+            Console.WriteLine("Ошибка: требуется целое число типа int.");
+        }
     }
 
     /// <summary>Проверяет положительность введённого числа.</summary>
@@ -45,14 +51,24 @@ internal static class Program
     /// <returns>Положительное целое число.</returns>
     static int GetPositiveInt(string message)
     {
-        int number = GetInt(message);
-        if (number <= 0)
+        while (true)
         {
-            Console.WriteLine("Ошибка: верхняя граница должна быть положительной.");
-            Environment.Exit((int)ErrorCode.NonPositiveNumber);
-        }
+            int number = GetInt(message);
+            if (number > 0)
+            {
+                return number;
+            }
 
-        return number;
+            Console.WriteLine("Ошибка: верхняя граница должна быть положительной.");
+        }
+    }
+
+    /// <summary>Проверяет кратность числа трём.</summary>
+    /// <param name="number">Проверяемое число.</param>
+    /// <returns>Истина, если число делится на три без остатка.</returns>
+    static bool IsMultipleOfThree(int number)
+    {
+        return number % 3 == 0;
     }
 
     /// <summary>Подсчитывает кратные трём числа от единицы до верхней границы включительно.</summary>
@@ -64,7 +80,7 @@ internal static class Program
         for (int index = 0; index < upperBound; index++)
         {
             int number = index + 1;
-            if (number % 3 == 0)
+            if (IsMultipleOfThree(number))
             {
                 count++;
             }
