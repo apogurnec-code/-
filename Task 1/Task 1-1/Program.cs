@@ -1,57 +1,42 @@
-using System.Globalization;
-
 namespace Task_1_1;
 
 /// <summary>Вычисление функции. Вариант 22.</summary>
 internal static class Program
 {
-    /// <summary>Вводит данные и выводит результат расчёта.</summary>
-    static void Main()
+    /// <summary>Точка входа в программу.</summary>
+    /// <param name="args">Аргументы командной строки.</param>
+    static void Main(string[] args)
     {
-        try
-        {
-            const double rootCoefficient = 1;
-            const double sineCoefficient = 2;
-            const double modulusCoefficient = 3;
+        const double a = 1;
+        const double b = 2;
+        const double c = 3;
 
-            double argument = GetNumber("Введите x = ");
-            double functionValue = GetResult(rootCoefficient, sineCoefficient, modulusCoefficient, argument);
-            Console.WriteLine($"x = {argument}; y = {functionValue}");
-        }
-        catch (FormatException error)
-        {
-            Console.WriteLine($"Ошибка: {error.Message}");
-        }
+        double x = GetNumber("Введите x = ");
+        double y = GetResult(a, b, c, x);
+        Console.WriteLine($"x = {x}; y = {y}");
     }
 
-    /// <summary>Читает вещественное число с клавиатуры.</summary>
+    /// <summary>Получает вещественное число.</summary>
     /// <param name="message">Приглашение к вводу.</param>
-    /// <returns>Число, введённое пользователем.</returns>
-    /// <exception cref="FormatException">Нет данных или введено некорректное число.</exception>
-    static double GetNumber(string message)
+    /// <returns>Введённое число.</returns>
+    static double GetNumber(string message = "")
     {
         Console.Write(message);
-        string? input = Console.ReadLine()?.Replace(',', '.');
-        if (!double.TryParse(input, NumberStyles.Float, CultureInfo.InvariantCulture, out double number)
-            || !double.IsFinite(number))
-        {
-            throw new FormatException("Введите конечное вещественное число.");
-        }
-
-        return number;
+        string input = Console.ReadLine()!;
+        return double.Parse(input);
     }
 
-    /// <summary>Вычисление функции.</summary>
-    /// <param name="rootCoefficient">Коэффициент первого слагаемого.</param>
-    /// <param name="sineCoefficient">Коэффициент при квадрате синуса.</param>
-    /// <param name="modulusCoefficient">Коэффициент при модуле разности.</param>
-    /// <param name="argument">Аргумент в радианах.</param>
+    /// <summary>Вычисляет функцию по заданной формуле.</summary>
+    /// <param name="a">Коэффициент при кубическом корне.</param>
+    /// <param name="b">Коэффициент при квадрате синуса.</param>
+    /// <param name="c">Коэффициент при модуле.</param>
+    /// <param name="x">Аргумент функции в радианах.</param>
     /// <returns>Значение функции.</returns>
-    static double GetResult(double rootCoefficient, double sineCoefficient,
-                            double modulusCoefficient, double argument)
+    static double GetResult(double a, double b, double c, double x)
     {
-        return 3.0 / 2.0 * rootCoefficient * Math.Cbrt(Math.Abs(argument * argument * argument))
-            + sineCoefficient * Math.Pow(Math.Sin(argument), 2)
-            + modulusCoefficient * Math.Abs(argument * argument - 3);
+        double sine = Math.Sin(x);
+        return 3.0 / 2.0 * a * Math.Cbrt(Math.Abs(x * x * x))
+            + b * sine * sine
+            + c * Math.Abs(x * x - 3);
     }
 }
