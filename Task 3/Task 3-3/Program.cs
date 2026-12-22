@@ -3,46 +3,73 @@ namespace Task_3_3;
 /// <summary>Подсчёт чисел, кратных трём. Вариант 22.</summary>
 internal static class Program
 {
-    /// <summary>Получает верхнюю границу и выводит количество кратных трём.</summary>
-    static void Main()
+    /// <summary>Коды завершения программы.</summary>
+    enum ErrorCode
     {
-        int? upperBound = GetUpperBound();
-        if (upperBound.HasValue)
-        {
-            int multipleCount = CountMultiplesOfThree(upperBound.Value);
-            Console.WriteLine($"Количество чисел от 1 до {upperBound}, кратных 3: {multipleCount}");
-        }
+        /// <summary>Успешное завершение.</summary>
+        None = 0,
+
+        /// <summary>Не удалось получить целое число.</summary>
+        ConvertToInt = 1,
+
+        /// <summary>Введено неположительное число.</summary>
+        NonPositiveNumber = 2
     }
 
-    /// <summary>Повторяет запрос, пока не введена натуральная граница или не завершён ввод.</summary>
-    /// <returns>Положительное число либо null при завершении ввода.</returns>
-    static int? GetUpperBound()
+    /// <summary>Точка входа в программу.</summary>
+    /// <param name="args">Аргументы командной строки.</param>
+    static void Main(string[] args)
     {
-        for (int attempt = 1; ; attempt++)
-        {
-            Console.Write($"Попытка {attempt}. Введите натуральное число n: ");
-            string? input = Console.ReadLine();
-            if (input is null)
-            {
-                return null;
-            }
-
-            if (int.TryParse(input, out int upperBound) && upperBound > 0)
-            {
-                return upperBound;
-            }
-
-            Console.WriteLine($"Ошибка: введите целое число от 1 до {int.MaxValue}.");
-        }
+        int upperBound = GetPositiveInt($"Введите целое число от 1 до {int.MaxValue}: ");
+        int count = CountMultiplesOfThree(upperBound);
+        Console.WriteLine($"Количество чисел, кратных трём, от 1 до {upperBound}: {count}");
     }
 
-    /// <summary>В каждом полном блоке из трёх последовательных чисел есть одно кратное трём.</summary>
-    /// <param name="upperBound">Верхняя граница включительно.</param>
-    /// <returns>Количество кратных трём от единицы до верхней границы.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">Граница меньше единицы.</exception>
+    /// <summary>Вводит целое число.</summary>
+    /// <param name="message">Приглашение к вводу.</param>
+    /// <returns>Введённое целое число.</returns>
+    static int GetInt(string message)
+    {
+        Console.Write(message);
+        if (!int.TryParse(Console.ReadLine(), out int number))
+        {
+            Console.WriteLine("Ошибка: требуется целое число типа int.");
+            Environment.Exit((int)ErrorCode.ConvertToInt);
+        }
+
+        return number;
+    }
+
+    /// <summary>Проверяет положительность введённого числа.</summary>
+    /// <param name="message">Приглашение к вводу.</param>
+    /// <returns>Положительное целое число.</returns>
+    static int GetPositiveInt(string message)
+    {
+        int number = GetInt(message);
+        if (number <= 0)
+        {
+            Console.WriteLine("Ошибка: верхняя граница должна быть положительной.");
+            Environment.Exit((int)ErrorCode.NonPositiveNumber);
+        }
+
+        return number;
+    }
+
+    /// <summary>Подсчитывает кратные трём числа от единицы до верхней границы включительно.</summary>
+    /// <param name="upperBound">Положительная верхняя граница диапазона.</param>
+    /// <returns>Количество чисел, кратных трём.</returns>
     static int CountMultiplesOfThree(int upperBound)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(upperBound);
-        return upperBound / 3;
+        int count = 0;
+        for (int index = 0; index < upperBound; index++)
+        {
+            int number = index + 1;
+            if (number % 3 == 0)
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 }
