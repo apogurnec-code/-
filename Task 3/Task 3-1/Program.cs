@@ -1,120 +1,146 @@
-using System.Globalization;
-
 namespace Task_3_1;
 
 /// <summary>Таблица значений функции. Вариант 22.</summary>
 internal static class Program
 {
-    /// <summary>Получает границы и шаг, запускает вычисления.</summary>
-    static void Main()
+    /// <summary>Коэффициент формулы, используемый также при проверке знаменателя.</summary>
+    const double a = 1;
+
+    /// <summary>Коды завершения программы.</summary>
+    enum ErrorCode
     {
-        try
-        {
-            // Для сетки используем decimal: при шаге 0,1 точно попадаем в точки
-            // −1 и 1, где знаменатель равен нулю. Math.Sin и Math.Cbrt принимают double.
-            decimal left = GetNumber("Левая граница: ");
-            decimal right = GetNumber("Правая граница: ");
-            CheckRange(left, right);
-            decimal step = GetPositiveNumber("Шаг: ");
-            Iterate(left, right, step);
-        }
-        catch (FormatException error)
-        {
-            Console.WriteLine($"Ошибка: {error.Message}");
-        }
+        /// <summary>Успешное завершение.</summary>
+        None = 0,
+
+        /// <summary>Не удалось получить конечное вещественное число.</summary>
+        ConvertToDouble = 1,
+
+        /// <summary>Неверные границы отрезка.</summary>
+        InvalidRange = 2,
+
+        /// <summary>Недопустимый шаг.</summary>
+        InvalidStep = 3
     }
 
-    /// <summary>Читает десятичное число с точкой или запятой.</summary>
-    /// <param name="prompt">Приглашение к вводу.</param>
-    /// <returns>Введённое число.</returns>
-    static decimal GetNumber(string prompt)
+    /// <summary>Точка входа в программу.</summary>
+    /// <param name="args">Аргументы командной строки.</param>
+    static void Main(string[] args)
     {
-        Console.Write(prompt);
-        string? input = Console.ReadLine()?.Replace(',', '.');
-        if (!decimal.TryParse(input, NumberStyles.Float, CultureInfo.InvariantCulture, out decimal number))
+        double left = GetDouble("Введите левую границу: ");
+        double right = GetDouble("Введите правую границу: ");
+        CheckRange(left, right);
+        double step = GetPositiveNumber("Введите шаг: ");
+        Iterate(left, right, step);
+    }
+
+    /// <summary>Читает вещественное число и проверяет результат преобразования.</summary>
+    /// <param name="message">Приглашение к вводу.</param>
+    /// <returns>Введённое число.</returns>
+    static double GetDouble(string message)
+    {
+        Console.Write(message);
+        if (!double.TryParse(Console.ReadLine(), out double number) || !double.IsFinite(number))
         {
-            throw new FormatException("Введите число в диапазоне decimal.");
+            Console.WriteLine("Ошибка: требуется конечное вещественное число.");
+            Environment.Exit((int)ErrorCode.ConvertToDouble);
         }
 
         return number;
     }
 
-    /// <summary>Проверяет порядок границ отрезка.</summary>
+    /// <summary>Проверяет порядок границ.</summary>
     /// <param name="left">Левая граница.</param>
     /// <param name="right">Правая граница.</param>
-    static void CheckRange(decimal left, decimal right)
+    static void CheckRange(double left, double right)
     {
         if (left >= right)
         {
-            throw new FormatException("Левая граница должна быть меньше правой.");
+            Console.WriteLine("Ошибка: левая граница должна быть меньше правой.");
+            Environment.Exit((int)ErrorCode.InvalidRange);
         }
     }
 
-    /// <summary>Читает положительный шаг таблицы.</summary>
-    /// <param name="prompt">Приглашение к вводу.</param>
-    /// <returns>Шаг больше нуля.</returns>
-    static decimal GetPositiveNumber(string prompt)
+    /// <summary>Вводит положительное число.</summary>
+    /// <param name="message">Приглашение к вводу.</param>
+    /// <returns>Положительное число.</returns>
+    static double GetPositiveNumber(string message)
     {
-        decimal step = GetNumber(prompt);
-        if (step <= 0)
+        double number = GetDouble(message);
+        if (number <= 0)
         {
-            throw new FormatException("Шаг должен быть положительным.");
+            Console.WriteLine("Ошибка: шаг должен быть положительным.");
+            Environment.Exit((int)ErrorCode.InvalidStep);
         }
 
-        return step;
+        return number;
     }
 
-    /// <summary>Выводит таблицу, последовательно прибавляя шаг.</summary>
-    /// <param name="left">Первая точка.</param>
-    /// <param name="right">Верхняя граница.</param>
-    /// <param name="step">Шаг аргумента.</param>
-    static void Iterate(decimal left, decimal right, decimal step)
+    /// <summary>Выводит таблицу значений с заданным шагом.</summary>
+    /// <param name="left">Левая граница.</param>
+    /// <param name="right">Правая граница.</param>
+    /// <param name="step">Положительный шаг аргумента.</param>
+    static void Iterate(double left, double right, double step)
     {
-        Console.WriteLine($"{"x",18} {"y",22}");
-        decimal argument = left;
-        while (argument <= right)
+        Console.WriteLine("Таблица значений функции");
+        Console.WriteLine($"{"x",24} {"y",24}");
+        const double tolerance = 1e-15;
+        int index = 0;
+        double x = left;
+        while (x <= right)
         {
-            string result = IsExist(argument) ? GetResult(argument).ToString("G12") : "Нет значения";
-            Console.WriteLine($"{argument,18:G29} {result,22}");
-
-            if (argument == right || argument > decimal.MaxValue - step)
+            if (IsExist(x))
             {
-                break;
+                double y = GetResult(x);
+                Console.WriteLine($"{x,24} {y,24}");
+            }
+            else
+            {
+                Console.WriteLine($"{x,24} {"Нет значения",24}");
             }
 
-            decimal nextArgument = argument + step;
-            if (nextArgument == argument)
+            if (x == right)
             {
-                throw new FormatException("Шаг слишком мал для заданного диапазона.");
+                return;
             }
 
-            argument = nextArgument;
+            // Отсчёт от левой границы уменьшает накопление ошибок округления.
+            index++;
+            double next = left + index * step;
+            if (next <= x)
+            {
+                Console.WriteLine("Ошибка: шаг слишком мал для изменения аргумента.");
+                Environment.Exit((int)ErrorCode.InvalidStep);
+            }
+
+            // При шаге 0,1 третья точка может оказаться чуть выше 0,3.
+            if (Math.Abs(next - right) <= tolerance * Math.Abs(right))
+            {
+                next = right;
+            }
+
+            x = next;
         }
     }
 
-    /// <summary>Проверяет, что знаменатель отличен от нуля.</summary>
-    /// <param name="argument">Точка вычисления.</param>
-    /// <returns>Истина для всех точек, кроме −1 и 1.</returns>
-    static bool IsExist(decimal argument)
+    /// <summary>Проверяет, определена ли функция в точке.</summary>
+    /// <param name="x">Аргумент функции.</param>
+    /// <returns>Истина, если знаменатель отличен от нуля с заданной точностью.</returns>
+    static bool IsExist(double x)
     {
-        return argument != -1 && argument != 1;
+        const double tolerance = 1e-15;
+        return Math.Abs(x * x - a) > tolerance;
     }
 
-    /// <summary>Вычисляет функцию варианта 22 при допустимом аргументе.</summary>
-    /// <param name="argument">Аргумент в радианах.</param>
+    /// <summary>Вычисляет функцию варианта 22.</summary>
+    /// <param name="x">Допустимый аргумент в радианах.</param>
     /// <returns>Значение функции.</returns>
-    static double GetResult(decimal argument)
+    static double GetResult(double x)
     {
-        const double rootCoefficient = 1;
-        const double sineCoefficient = 2;
-        const double fractionCoefficient = 3;
-        double value = (double)argument;
-        // Разность квадратов сохраняет точность вблизи обеих запрещённых точек.
-        double denominator = Math.Abs(value) < 2
-            ? (double)(argument - 1) * (double)(argument + 1)
-            : value * value - rootCoefficient;
-        return 3.0 / 2.0 * rootCoefficient * Math.Cbrt(Math.Abs(value * value * value))
-            + sineCoefficient * Math.Pow(Math.Sin(value), 2)
-            + fractionCoefficient * Math.Abs(value * value - 3) / denominator;
+        const double b = 2;
+        const double c = 3;
+        double sine = Math.Sin(x);
+        return 3.0 / 2.0 * a * Math.Cbrt(Math.Abs(x * x * x))
+            + b * sine * sine
+            + c * Math.Abs(x * x - 3) / (x * x - a);
     }
 }
