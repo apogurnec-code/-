@@ -1,108 +1,134 @@
-using System.Globalization;
-
 namespace Task_2_1;
 
-/// <summary>Длина дуги и площадь сектора. Вариант 22.</summary>
+/// <summary>Длина дуги или площадь сектора. Вариант 22.</summary>
 internal static class Program
 {
-    /// <summary>Виды расчётов для окружности.</summary>
+    /// <summary>Вид расчёта.</summary>
     enum CalculationType
     {
         /// <summary>Операция не выбрана.</summary>
         None = 0,
 
-        /// <summary>Вычисление длины дуги.</summary>
+        /// <summary>Длина дуги.</summary>
         ArcLength = 1,
 
-        /// <summary>Вычисление площади сектора.</summary>
+        /// <summary>Площадь сектора.</summary>
         SectorArea = 2
     }
 
-    /// <summary>Проверяет параметры и выполняет выбранный расчёт.</summary>
-    static void Main()
+    /// <summary>Коды завершения программы.</summary>
+    enum ErrorCode
     {
-        try
-        {
-            CalculationType calculation = GetCalculationType();
-            double radius = GetRadius();
-            double angleDegrees = GetAngleDegrees();
-            double angleRadians = ConvertToRadians(angleDegrees);
+        /// <summary>Успешное завершение.</summary>
+        None = 0,
 
-            switch (calculation)
-            {
-                case CalculationType.ArcLength:
-                    PrintResult("Длина дуги", GetArcLength(radius, angleRadians));
-                    break;
-                case CalculationType.SectorArea:
-                    PrintResult("Площадь сектора", GetSectorArea(radius, angleRadians));
-                    break;
-                default:
-                    Console.WriteLine("Ошибка: операция не выбрана.");
-                    break;
-            }
-        }
-        catch (FormatException error)
+        /// <summary>Не удалось получить конечное вещественное число.</summary>
+        ConvertToDouble = 1,
+
+        /// <summary>Недопустимый вид расчёта.</summary>
+        InvalidCalculation = 2,
+
+        /// <summary>Неположительный радиус.</summary>
+        InvalidRadius = 3,
+
+        /// <summary>Угол вне допустимого диапазона.</summary>
+        InvalidAngle = 4
+    }
+
+    /// <summary>Точка входа в программу.</summary>
+    /// <param name="args">Аргументы командной строки.</param>
+    static void Main(string[] args)
+    {
+        CalculationType calculation = GetCalculationType();
+        double radius = GetRadius();
+        double angleDegrees = GetAngleDegrees();
+        double angleRadians = ConvertToRadians(angleDegrees);
+
+        switch (calculation)
         {
-            Console.WriteLine($"Ошибка: {error.Message}");
+            case CalculationType.ArcLength:
+                double arcLength = GetArcLength(radius, angleRadians);
+                Console.WriteLine($"Длина дуги: {arcLength}");
+                break;
+            case CalculationType.SectorArea:
+                double sectorArea = GetSectorArea(radius, angleRadians);
+                Console.WriteLine($"Площадь сектора: {sectorArea}");
+                break;
+            default:
+                Console.WriteLine("Ошибка: такая операция не предусмотрена.");
+                Environment.Exit((int)ErrorCode.InvalidCalculation);
+                break;
         }
     }
 
-    /// <summary>Предлагает пользователю выбрать формулу.</summary>
-    /// <returns>Выбранная операция.</returns>
-    /// <exception cref="FormatException">Нет операции с таким номером.</exception>
+    /// <summary>Предлагает выбрать операцию по номеру или имени.</summary>
+    /// <returns>Выбранное значение перечисления.</returns>
     static CalculationType GetCalculationType()
     {
-        const int arcChoice = (int)CalculationType.ArcLength;
-        const int sectorChoice = (int)CalculationType.SectorArea;
-        Console.Write($"{arcChoice} — длина дуги, {sectorChoice} — площадь сектора. Введите номер: ");
-        if (!int.TryParse(Console.ReadLine(), out int choice)
-            || choice is not (arcChoice or sectorChoice))
+        Console.WriteLine($"{(int)CalculationType.ArcLength} — длина дуги ({CalculationType.ArcLength})");
+        Console.WriteLine($"{(int)CalculationType.SectorArea} — площадь сектора ({CalculationType.SectorArea})");
+        Console.Write("Введите номер или имя операции: ");
+        if (!Enum.TryParse(Console.ReadLine(), ignoreCase: true, out CalculationType calculation))
         {
-            throw new FormatException($"Выберите {arcChoice} или {sectorChoice}.");
+            Console.WriteLine("Ошибка: не удалось распознать операцию.");
+            Environment.Exit((int)ErrorCode.InvalidCalculation);
         }
 
-        return (CalculationType)choice;
+        return calculation;
     }
 
-    /// <summary>Вводит и проверяет радиус окружности.</summary>
+    /// <summary>Читает вещественное число и проверяет результат преобразования.</summary>
+    /// <param name="message">Приглашение к вводу.</param>
+    /// <returns>Введённое число.</returns>
+    static double GetDouble(string message)
+    {
+        Console.Write(message);
+        if (!double.TryParse(Console.ReadLine(), out double number) || !double.IsFinite(number))
+        {
+            Console.WriteLine("Ошибка: требуется конечное вещественное число.");
+            Environment.Exit((int)ErrorCode.ConvertToDouble);
+        }
+
+        return number;
+    }
+
+    /// <summary>Проверяет радиус окружности.</summary>
     /// <returns>Положительный радиус.</returns>
-    /// <exception cref="FormatException">Радиус некорректен.</exception>
     static double GetRadius()
     {
         double radius = GetDouble("Введите радиус окружности: ");
         if (radius <= 0)
         {
-            throw new FormatException("радиус должен быть положительным.");
+            Console.WriteLine("Ошибка: радиус должен быть положительным.");
+            Environment.Exit((int)ErrorCode.InvalidRadius);
         }
 
         return radius;
     }
 
-    /// <summary>Вводит центральный угол в пределах одного оборота.</summary>
+    /// <summary>Проверяет центральный угол.</summary>
     /// <returns>Угол в градусах.</returns>
-    /// <exception cref="FormatException">Угол некорректен.</exception>
     static double GetAngleDegrees()
     {
-        const double fullTurnDegrees = 360;
-        double angleDegrees = GetDouble("Введите центральный угол в градусах: ");
-        if (angleDegrees < 0 || angleDegrees > fullTurnDegrees)
+        double angleDegrees = GetDouble("Введите угол в градусах: ");
+        if (angleDegrees <= 0 || angleDegrees > 360)
         {
-            throw new FormatException($"допустим угол от 0 до {fullTurnDegrees} градусов.");
+            Console.WriteLine("Ошибка: угол должен быть больше 0° и не больше 360°.");
+            Environment.Exit((int)ErrorCode.InvalidAngle);
         }
 
         return angleDegrees;
     }
 
-    /// <summary>Переводит градусную меру угла в радианную.</summary>
+    /// <summary>Переводит градусы в радианы.</summary>
     /// <param name="angleDegrees">Угол в градусах.</param>
     /// <returns>Угол в радианах.</returns>
     static double ConvertToRadians(double angleDegrees)
     {
-        const double halfTurnDegrees = 180;
-        return angleDegrees * Math.PI / halfTurnDegrees;
+        return angleDegrees * Math.PI / 180;
     }
 
-    /// <summary>Вычисляет длину дуги окружности.</summary>
+    /// <summary>Вычисляет длину дуги.</summary>
     /// <param name="radius">Радиус окружности.</param>
     /// <param name="angleRadians">Центральный угол в радианах.</param>
     /// <returns>Длина дуги.</returns>
@@ -118,37 +144,5 @@ internal static class Program
     static double GetSectorArea(double radius, double angleRadians)
     {
         return radius / 2 * GetArcLength(radius, angleRadians);
-    }
-
-    /// <summary>Выводит результат или сообщает о переполнении.</summary>
-    /// <param name="label">Название величины.</param>
-    /// <param name="result">Вычисленное значение.</param>
-    static void PrintResult(string label, double result)
-    {
-        if (double.IsFinite(result))
-        {
-            Console.WriteLine($"{label} = {result:G15}");
-        }
-        else
-        {
-            Console.WriteLine("Ошибка: результат превышает диапазон типа double.");
-        }
-    }
-
-    /// <summary>Считывает конечное вещественное число с точкой или запятой.</summary>
-    /// <param name="prompt">Подсказка для пользователя.</param>
-    /// <returns>Введённое число.</returns>
-    /// <exception cref="FormatException">Строка не задаёт конечное число.</exception>
-    static double GetDouble(string prompt)
-    {
-        Console.Write(prompt);
-        string? input = Console.ReadLine()?.Replace(',', '.');
-        if (!double.TryParse(input, NumberStyles.Float, CultureInfo.InvariantCulture, out double number)
-            || !double.IsFinite(number))
-        {
-            throw new FormatException("Введите конечное вещественное число.");
-        }
-
-        return number;
     }
 }
