@@ -1,66 +1,78 @@
-using System.Globalization;
-
 namespace Task_2_2;
 
-/// <summary>Пересечение двух отрезков. Вариант 22.</summary>
+/// <summary>Проверка пересечения двух отрезков. Вариант 22.</summary>
 internal static class Program
 {
-    /// <summary>Считывает отрезки и сообщает, имеют ли они общие точки.</summary>
-    static void Main()
+    /// <summary>Коды завершения программы.</summary>
+    enum ErrorCode
     {
-        try
+        /// <summary>Успешное завершение.</summary>
+        None = 0,
+
+        /// <summary>Не удалось получить конечное вещественное число.</summary>
+        ConvertToDouble = 1,
+
+        /// <summary>Неверный порядок границ отрезка.</summary>
+        InvalidSegment = 2
+    }
+
+    /// <summary>Точка входа в программу.</summary>
+    /// <param name="args">Аргументы командной строки.</param>
+    static void Main(string[] args)
+    {
+        double a = GetDouble("Введите начало первого отрезка a = ");
+        double b = GetDouble("Введите конец первого отрезка b = ");
+        CheckSegment(a, b);
+
+        double c = GetDouble("Введите начало второго отрезка c = ");
+        double d = GetDouble("Введите конец второго отрезка d = ");
+        CheckSegment(c, d);
+
+        if (AreSegmentsIntersecting(a, b, c, d))
         {
-            var firstSegment = GetSegment("первого");
-            var secondSegment = GetSegment("второго");
-            if (Intersect(firstSegment, secondSegment))
-            {
-                Console.WriteLine("Отрезки пересекаются.");
-            }
-            else
-            {
-                Console.WriteLine("Отрезки не пересекаются.");
-            }
+            Console.WriteLine("Отрезки пересекаются.");
         }
-        catch (FormatException error)
+        else
         {
-            Console.WriteLine($"Ошибка: {error.Message}");
+            Console.WriteLine("Отрезки не пересекаются.");
         }
     }
 
-    /// <summary>Считывает концы отрезка и упорядочивает их слева направо.</summary>
-    /// <param name="ordinal">Номер отрезка словами в родительном падеже.</param>
-    /// <returns>Левая и правая границы отрезка.</returns>
-    static (double left, double right) GetSegment(string ordinal)
-    {
-        double firstEndpoint = GetDouble($"Введите начало {ordinal} отрезка: ");
-        double secondEndpoint = GetDouble($"Введите конец {ordinal} отрезка: ");
-        return (Math.Min(firstEndpoint, secondEndpoint), Math.Max(firstEndpoint, secondEndpoint));
-    }
-
-    /// <summary>Проверяет пересечение замкнутых отрезков, включая касание.</summary>
-    /// <param name="firstSegment">Границы первого отрезка.</param>
-    /// <param name="secondSegment">Границы второго отрезка.</param>
-    /// <returns>Истина, если у отрезков есть хотя бы одна общая точка.</returns>
-    static bool Intersect((double left, double right) firstSegment,
-                          (double left, double right) secondSegment)
-    {
-        return firstSegment.left <= secondSegment.right && secondSegment.left <= firstSegment.right;
-    }
-
-    /// <summary>Считывает конечное вещественное число с точкой или запятой.</summary>
-    /// <param name="prompt">Подсказка для пользователя.</param>
+    /// <summary>Читает вещественное число и проверяет результат преобразования.</summary>
+    /// <param name="message">Приглашение к вводу.</param>
     /// <returns>Введённое число.</returns>
-    /// <exception cref="FormatException">Строка не задаёт конечное число.</exception>
-    static double GetDouble(string prompt)
+    static double GetDouble(string message)
     {
-        Console.Write(prompt);
-        string? input = Console.ReadLine()?.Replace(',', '.');
-        if (!double.TryParse(input, NumberStyles.Float, CultureInfo.InvariantCulture, out double number)
-            || !double.IsFinite(number))
+        Console.Write(message);
+        if (!double.TryParse(Console.ReadLine(), out double number) || !double.IsFinite(number))
         {
-            throw new FormatException("Введите конечное вещественное число.");
+            Console.WriteLine("Ошибка: требуется конечное вещественное число.");
+            Environment.Exit((int)ErrorCode.ConvertToDouble);
         }
 
         return number;
+    }
+
+    /// <summary>Проверяет порядок границ отрезка.</summary>
+    /// <param name="left">Начало отрезка.</param>
+    /// <param name="right">Конец отрезка.</param>
+    static void CheckSegment(double left, double right)
+    {
+        if (left > right)
+        {
+            Console.WriteLine("Ошибка: начало отрезка не может быть больше конца.");
+            Environment.Exit((int)ErrorCode.InvalidSegment);
+        }
+    }
+
+    /// <summary>Проверяет, есть ли у отрезков общая точка.</summary>
+    /// <param name="a">Начало первого отрезка.</param>
+    /// <param name="b">Конец первого отрезка.</param>
+    /// <param name="c">Начало второго отрезка.</param>
+    /// <param name="d">Конец второго отрезка.</param>
+    /// <returns>Истина, если отрезки пересекаются или касаются.</returns>
+    static bool AreSegmentsIntersecting(double a, double b, double c, double d)
+    {
+        return a <= d && c <= b;
     }
 }
