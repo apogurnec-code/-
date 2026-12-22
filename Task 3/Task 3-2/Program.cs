@@ -1,66 +1,69 @@
-using System.Globalization;
-
 namespace Task_3_2;
 
 /// <summary>Среднее арифметическое скоростей. Вариант 22.</summary>
 internal static class Program
 {
-    /// <summary>Выводит среднюю скорость или причину отсутствия результата.</summary>
-    static void Main()
+    /// <summary>Коды завершения программы.</summary>
+    enum ErrorCode
     {
-        Console.WriteLine("Вводите скорости в км/ч. Для завершения введите отрицательное число.");
-        try
-        {
-            double? averageSpeed = GetAverageSpeed();
-            if (averageSpeed.HasValue)
-            {
-                Console.WriteLine($"Средняя скорость = {averageSpeed.Value:G12} км/ч");
-            }
-            else
-            {
-                Console.WriteLine("Нет данных для вычисления средней скорости.");
-            }
-        }
-        catch (FormatException error)
-        {
-            Console.WriteLine($"Ошибка: {error.Message}");
-        }
+        /// <summary>Успешное завершение.</summary>
+        None = 0,
+
+        /// <summary>Не удалось получить конечное вещественное число.</summary>
+        ConvertToDouble = 1
     }
 
-    /// <summary>Запрашивает скорости до первого отрицательного значения.</summary>
-    /// <returns>Среднее неотрицательных скоростей или null при отсутствии данных.</returns>
-    static double? GetAverageSpeed()
+    /// <summary>Точка входа в программу.</summary>
+    /// <param name="args">Аргументы командной строки.</param>
+    static void Main(string[] args)
     {
-        long speedCount = 0;
-        double averageSpeed = 0;
+        Console.WriteLine("Для завершения ввода укажите отрицательную скорость.");
+        double sum = 0;
+        int count = 0;
+        double speed = 0;
         do
         {
-            double speed = GetSpeed();
-            if (speed < 0)
+            speed = GetDouble("Введите скорость в км/ч: ");
+            if (speed >= 0)
             {
-                break;
+                sum += speed;
+                count++;
             }
+        }
+        while (speed >= 0);
 
-            speedCount++;
-            // Обновляем среднее без накопления потенциально большой суммы.
-            averageSpeed += (speed - averageSpeed) / speedCount;
-        } while (true);
-
-        return speedCount == 0 ? null : averageSpeed;
+        if (count > 0)
+        {
+            double averageSpeed = GetAverageSpeed(sum, count);
+            Console.WriteLine($"Средняя скорость: {averageSpeed} км/ч");
+        }
+        else
+        {
+            Console.WriteLine("Нет данных для вычисления средней скорости.");
+        }
     }
 
-    /// <summary>Проверяет ввод очередного измерения.</summary>
-    /// <returns>Скорость в км/ч или отрицательный сигнал завершения.</returns>
-    static double GetSpeed()
+    /// <summary>Читает вещественное число и проверяет результат преобразования.</summary>
+    /// <param name="message">Приглашение к вводу.</param>
+    /// <returns>Введённое число.</returns>
+    static double GetDouble(string message)
     {
-        Console.Write("Скорость в км/ч: ");
-        string? input = Console.ReadLine()?.Replace(',', '.');
-        if (!double.TryParse(input, NumberStyles.Float, CultureInfo.InvariantCulture, out double speed)
-            || !double.IsFinite(speed))
+        Console.Write(message);
+        if (!double.TryParse(Console.ReadLine(), out double number) || !double.IsFinite(number))
         {
-            throw new FormatException("Введите конечное вещественное число.");
+            Console.WriteLine("Ошибка: требуется конечное вещественное число.");
+            Environment.Exit((int)ErrorCode.ConvertToDouble);
         }
 
-        return speed;
+        return number;
+    }
+
+    /// <summary>Вычисляет среднее арифметическое скоростей.</summary>
+    /// <param name="sum">Сумма неотрицательных скоростей.</param>
+    /// <param name="count">Положительное количество измерений.</param>
+    /// <returns>Средняя скорость в километрах в час.</returns>
+    static double GetAverageSpeed(double sum, int count)
+    {
+        return sum / count;
     }
 }
