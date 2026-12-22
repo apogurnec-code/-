@@ -1,47 +1,33 @@
-using System.Globalization;
-
 namespace Task_1_2;
 
 /// <summary>Перевод скорости из км/ч в м/с. Вариант 22.</summary>
 internal static class Program
 {
-    /// <summary>Вводит данные и выводит результат расчёта.</summary>
-    static void Main()
+    /// <summary>Точка входа в программу.</summary>
+    /// <param name="args">Аргументы командной строки.</param>
+    static void Main(string[] args)
     {
-        try
-        {
-            double speed = GetNumber("Введите скорость в км/ч = ");
-            double result = GetResult(speed);
-            Console.WriteLine($"{speed} км/ч = {result} м/с");
-        }
-        catch (FormatException error)
-        {
-            Console.WriteLine($"Ошибка: {error.Message}");
-        }
+        double speedKmh = GetNumber("Введите скорость в км/ч: ");
+        double speedMs = ConvertKmhToMs(speedKmh);
+        Console.WriteLine($"Скорость: {speedKmh} км/ч = {speedMs} м/с");
     }
 
-    /// <summary>Читает вещественное число с клавиатуры.</summary>
+    /// <summary>Получает вещественное число.</summary>
     /// <param name="message">Приглашение к вводу.</param>
-    /// <returns>Число, введённое пользователем.</returns>
-    /// <exception cref="FormatException">Нет данных или введено некорректное число.</exception>
-    static double GetNumber(string message)
+    /// <returns>Введённое число.</returns>
+    static double GetNumber(string message = "")
     {
         Console.Write(message);
-        string? input = Console.ReadLine()?.Replace(',', '.');
-        if (!double.TryParse(input, NumberStyles.Float, CultureInfo.InvariantCulture, out double number)
-            || !double.IsFinite(number))
-        {
-            throw new FormatException("Введите конечное вещественное число.");
-        }
-
-        return number;
+        string input = Console.ReadLine()!;
+        return double.Parse(input);
     }
 
-    /// <summary>Перевод скорости из км/ч в м/с.</summary>
-    /// <param name="speed">Скорость в километрах в час.</param>
+    /// <summary>Переводит километры в час в метры в секунду.</summary>
+    /// <param name="speedKmh">Скорость в километрах в час.</param>
     /// <returns>Скорость в метрах в секунду.</returns>
-    static double GetResult(double speed)
+    static double ConvertKmhToMs(double speedKmh)
     {
-        return speed / 3.6;
+        const double kilometersPerHourPerMeterPerSecond = 3.6;
+        return speedKmh / kilometersPerHourPerMeterPerSecond;
     }
 }
