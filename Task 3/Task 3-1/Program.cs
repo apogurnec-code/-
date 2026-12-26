@@ -26,7 +26,7 @@ internal static class Program
     /// <param name="args">Аргументы командной строки.</param>
     static void Main(string[] args)
     {
-        const double tolerance = 1e-15;
+        const double tolerance = 1e-14;
         double left = GetDouble("Введите левую границу: ");
         double right = GetDouble("Введите правую границу: ");
         CheckRange(left, right);
@@ -85,11 +85,12 @@ internal static class Program
     {
         Console.WriteLine("Таблица значений функции");
         Console.WriteLine($"{"x",24} {"y",24}");
-        double boundaryTolerance = Math.Min(tolerance * Math.Abs(right), step / 2);
-        int index = 0;
+        // Допуск учитывает округление при прибавлении дробного шага.
+        double boundaryTolerance = Math.Min(tolerance, step / 2);
         double x = left;
-        while (x <= right)
+        while (x <= right + boundaryTolerance)
         {
+            x = Math.Min(x, right);
             if (IsExist(x, tolerance))
             {
                 double y = GetResult(x);
@@ -100,27 +101,13 @@ internal static class Program
                 Console.WriteLine($"{x,24} {"Нет значения",24}");
             }
 
-            if (Math.Abs(x - right) <= boundaryTolerance)
-            {
-                return;
-            }
-
-            // Отсчёт от левой границы уменьшает накопление ошибок округления.
-            index++;
-            double next = left + index * step;
-            if (next <= x)
+            if (x + step <= x)
             {
                 Console.WriteLine("Ошибка: шаг слишком мал для изменения аргумента.");
                 Environment.Exit((int)ErrorCode.InvalidStep);
             }
 
-            // При шаге 0,1 третья точка может оказаться чуть выше 0,3.
-            if (Math.Abs(next - right) <= boundaryTolerance)
-            {
-                next = right;
-            }
-
-            x = next;
+            x += step;
         }
     }
 
@@ -140,10 +127,8 @@ internal static class Program
     {
         const double b = 2;
         const double c = 3;
-        // Для квадрата синуса достаточно одного вызова Math.Sin и умножения результата на себя.
-        double sine = Math.Sin(x);
         return 3.0 / 2.0 * a * Math.Cbrt(Math.Abs(x * x * x))
-            + b * sine * sine
+            + b * Math.Sin(x) * Math.Sin(x)
             + c * Math.Abs(x * x - 3) / (x * x - a);
     }
 }
